@@ -22,20 +22,22 @@ export default function Carousel({ label, children }: { label: string; children:
     const root = track.parentElement!;
     let held = false;
     let seen = false;
+    let touched = false;
     const hold = () => (held = true);
     const release = () => (held = false);
+    const touch = () => (touched = true);
     const events: [string, () => void][] = [
       ["pointerenter", hold],
       ["pointerleave", release],
       ["focusin", hold],
       ["focusout", release],
-      ["touchstart", hold],
+      ["touchstart", touch],
     ];
     for (const [type, fn] of events) root.addEventListener(type, fn, { passive: true });
     const watch = new IntersectionObserver(([entry]) => (seen = entry.isIntersecting), { threshold: 0.4 });
     watch.observe(root);
     const timer = setInterval(() => {
-      if (seen && !held && !document.hidden && !document.querySelector("dialog[open]")) step(1);
+      if (seen && !held && !touched && !document.hidden && !document.querySelector("dialog[open]")) step(1);
     }, 3200);
     return () => {
       clearInterval(timer);

@@ -170,6 +170,7 @@ export async function startScene({
   resizeObserver.observe(canvas);
 
   let elapsed = 0;
+  const print = canvas.parentElement!.querySelector<HTMLElement>(".hero-art")!;
 
   function update() {
     const t = elapsed;
@@ -196,8 +197,9 @@ export async function startScene({
     }
     petals.instanceMatrix.needsUpdate = true;
 
-    uSun.value.set(wide ? 0.72 : 0.5, wide ? 0.46 : 0.3);
-    uSunR.value = (wide ? 0.36 : 0.2) * (1 + dive * 0.5);
+    const half = print.offsetHeight / 2;
+    uSun.value.set(wide ? 0.72 : 0.5, wide ? 0.46 : (print.offsetTop + half) / height);
+    uSunR.value = (wide ? 0.36 : Math.min(half / height, camera.aspect * 0.44)) * (1 + dive * 0.5);
     uRush.value = dive * 0.9;
   }
 

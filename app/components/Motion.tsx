@@ -17,7 +17,7 @@ export default function Motion() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       root.classList.add("gsap-ready");
 
-      const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -64 } });
+      const lenis = new Lenis({ lerp: 0.1, anchors: true });
       lenis.on("scroll", ScrollTrigger.update);
       const raf = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(raf);

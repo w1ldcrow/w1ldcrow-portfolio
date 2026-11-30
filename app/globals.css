@@ -7,6 +7,8 @@
   --tone: #cfc6b3;
   --dim: #5c564b;
   --accent: #25e6b0;
+  --gutter: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --bar: 3.5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --sk-card: var(--white);
@@ -50,6 +52,15 @@ html {
 html.lenis {
   scroll-behavior: auto;
 }
+html {
+  scroll-padding-top: var(--bar);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
 body {
   background: var(--ink);
   color: var(--paper);
@@ -89,7 +100,8 @@ p {
   display: flex;
   align-items: center;
   gap: clamp(0.9rem, 3vw, 2rem);
-  padding: 1rem clamp(1rem, 4vw, 3rem);
+  min-height: var(--bar);
+  padding: env(safe-area-inset-top) var(--gutter) 0;
   font-weight: 700;
   font-size: 0.9rem;
   letter-spacing: 0.04em;
@@ -98,11 +110,9 @@ p {
   color: #fff;
   mix-blend-mode: difference;
 }
-@media (max-width: 380px) {
-  .nav {
-    gap: 0.7rem;
-    font-size: 0.74rem;
-  }
+.nav[data-solid] {
+  background: var(--ink);
+  mix-blend-mode: normal;
 }
 .nav a:first-child {
   margin-right: auto;
@@ -113,12 +123,107 @@ p {
   font-size: 1.2em;
 }
 .nav a {
-  padding: 0.4rem 0;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover {
     text-decoration: underline 3px;
     text-underline-offset: 6px;
+  }
+}
+.nav-toggle {
+  display: none;
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 3px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out);
+}
+.nav-toggle:active {
+  transform: scale(0.97);
+}
+@media (max-width: 767px), (max-height: 520px) {
+  .js-anim .nav {
+    background: var(--ink);
+    mix-blend-mode: normal;
+  }
+  .js-anim .nav-link {
+    display: none;
+  }
+  .js-anim .nav-toggle {
+    display: block;
+  }
+}
+.menu {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 0.375rem) var(--gutter) calc(env(safe-area-inset-bottom) + 1rem);
+  border: 0;
+  background: var(--accent);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: modal-in 220ms var(--ease-out);
+}
+.menu .nav-toggle {
+  justify-self: end;
+  background: var(--ink);
+  color: var(--paper);
+}
+.menu ul {
+  display: grid;
+  align-content: center;
+}
+.menu a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.35em 0;
+  border-bottom: 3px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, min(12.5vw, 13svh), 4.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.menu a:active {
+  transform: scale(0.97);
+}
+.menu li:last-child a {
+  border-bottom: 0;
+}
+.menu a span {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+@media (max-height: 520px) {
+  .menu ul {
+    grid-auto-flow: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .menu a {
+    border-bottom: 0;
+    font-size: min(4.4vw, 2.4rem);
   }
 }
 
@@ -216,8 +321,8 @@ sakuga-toast::part(close) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: clamp(1rem, 4vw, 3rem);
-  padding-bottom: clamp(1.5rem, 6svh, 4rem);
+  padding: var(--gutter);
+  padding-bottom: max(clamp(1.5rem, 6svh, 4rem), calc(env(safe-area-inset-bottom) + 1rem));
 }
 .hero-ground {
   position: absolute;
@@ -300,24 +405,24 @@ sakuga-toast::part(close) {
 }
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
   .hero-art {
-    top: 4.4rem;
+    top: calc(var(--bar) + 1rem);
     right: 50%;
-    height: min(40svh, 100vw);
+    height: min(100svh - var(--bar) - 14.7rem - 19.2vw - 6svh, 112vw);
     transform: translateX(50%) rotate(2deg) scale(calc(1 + var(--hp, 0) * 0.22));
   }
 }
 @media (max-height: 520px) {
   .hero-art {
-    top: 50%;
-    right: 6vw;
-    height: 76svh;
+    top: calc(50% + var(--bar) / 2);
+    right: calc(var(--gutter) + 1rem);
+    height: calc(100svh - var(--bar) - 3.5rem);
     transform: translateY(-50%) rotate(2deg) scale(calc(1 + var(--hp, 0) * 0.22));
   }
 }
 .hero-jp {
   position: absolute;
   top: 5.5rem;
-  right: clamp(1rem, 4vw, 3rem);
+  right: var(--gutter);
   writing-mode: vertical-rl;
   font-family: var(--font-display);
   font-size: clamp(0.8rem, 1.4vw, 1.1rem);
@@ -388,13 +493,19 @@ sakuga-toast::part(close) {
   .hero-jp {
     display: none;
   }
+  .hero .kicker {
+    letter-spacing: 0.04em;
+  }
+  .hero h1 {
+    font-size: min(8.4vw, 15svh);
+  }
 }
 
 .works,
 .projects,
 .contact {
   position: relative;
-  padding: clamp(4rem, 12vw, 9rem) clamp(1rem, 4vw, 3rem);
+  padding: clamp(4rem, min(12vw, 20svh), 9rem) var(--gutter);
 }
 .works::before,
 .projects::before,
@@ -407,7 +518,7 @@ sakuga-toast::part(close) {
   mask: conic-gradient(from 148deg at 50% 0, #000 64deg, #0000 0) 0 0 / 34px 100%;
 }
 .section-head {
-  margin-bottom: clamp(2rem, 6vw, 4rem);
+  margin-bottom: clamp(1.5rem, min(6vw, 8svh), 4rem);
 }
 .chapter {
   display: flex;
@@ -428,7 +539,7 @@ sakuga-toast::part(close) {
   letter-spacing: 0.1em;
 }
 h2 {
-  font-size: clamp(2.6rem, 12vw, 9rem);
+  font-size: clamp(2rem, min(11.5vw, 22svh), 9rem);
 }
 
 .works {
@@ -475,6 +586,11 @@ h2 {
   -webkit-background-clip: text;
   background-clip: text;
   opacity: 0.5;
+}
+@media (max-width: 799px) {
+  .panel-kanji {
+    opacity: 0.22;
+  }
 }
 .panel > :not(.panel-kanji) {
   position: relative;
@@ -556,24 +672,24 @@ h2 {
   color: var(--ink);
 }
 .cards {
-  --pad: clamp(1rem, 4vw, 3rem);
   display: flex;
   gap: clamp(1rem, 2.4vw, 2rem);
-  margin-inline: calc(var(--pad) * -1);
-  padding: 0.5rem var(--pad) 1.25rem;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.5rem var(--gutter) 1.25rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--pad);
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 .card {
-  flex: 0 0 clamp(16.5rem, 28vw, 24rem);
+  flex: none;
+  width: clamp(16.5rem, 28vw, 24rem);
   scroll-snap-align: start;
 }
 @media (max-width: 480px) {
   .card {
-    flex-basis: calc(100vw - 2 * var(--pad));
+    width: calc(100vw - 2 * var(--gutter) - 1.5rem);
   }
 }
 .carousel-arrows {
@@ -644,8 +760,8 @@ h2 {
   padding: 0.3em 0.7em;
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -655,6 +771,11 @@ h2 {
 .card-open {
   position: absolute;
   inset: 0;
+}
+@media (hover: none) {
+  .card:active .card-cover {
+    transform: scale(0.97);
+  }
 }
 
 .project-modal {
@@ -700,9 +821,11 @@ h2 {
   font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
 }
 .modal-close {
-  position: absolute;
+  position: sticky;
   top: clamp(0.8rem, 2vw, 1.5rem);
-  right: clamp(0.8rem, 2vw, 1.5rem);
+  z-index: 1;
+  justify-self: end;
+  margin-bottom: -3.65rem;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -736,6 +859,22 @@ h2 {
   height: clamp(11rem, 46svh, 25rem);
   border: 3px solid var(--ink);
 }
+@media (max-width: 600px) {
+  .project-modal {
+    width: calc(100vw - 1.25rem);
+    max-height: calc(100svh - 1.75rem);
+    box-shadow: 5px 6px 0 var(--accent);
+  }
+  .modal-shots img {
+    height: min(30svh, 46vw);
+  }
+  .project-modal .btn {
+    display: block;
+    width: 100%;
+    padding-inline: 0.8em;
+    text-align: center;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .project-modal[open] {
     animation: none;
@@ -758,7 +897,7 @@ h2 {
 .contact {
   background: var(--accent);
   color: var(--ink);
-  padding-bottom: 2rem;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 2rem);
 }
 .contact .btn:not(.btn-alt) {
   background: var(--ink);
@@ -771,7 +910,7 @@ h2 {
 }
 .contact h2 {
   max-width: 12ch;
-  font-size: clamp(2.4rem, 10vw, 8rem);
+  font-size: clamp(2.2rem, min(10vw, 22svh), 8rem);
 }
 .contact-actions {
   display: flex;
@@ -779,6 +918,34 @@ h2 {
   align-items: center;
   gap: 1.1rem 1.25rem;
   margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+sakuga-tooltip::part(button) {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+@media (max-width: 900px) {
+  .contact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contact-actions > :last-child {
+    grid-column: span 2;
+  }
+  .contact-actions .btn,
+  .contact-actions sakuga-button::part(button) {
+    display: block;
+    width: 100%;
+    padding-inline: 0.4em;
+    text-align: center;
+  }
+  .contact-actions > :last-child {
+    justify-self: center;
+  }
+}
+@media (max-width: 480px) {
+  .contact-actions > :nth-child(-n + 2) {
+    grid-column: span 2;
+  }
 }
 .contact footer {
   display: flex;
