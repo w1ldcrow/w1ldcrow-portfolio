@@ -23,7 +23,6 @@ type Ink = {
 
 export type SceneOptions = {
   canvas: HTMLCanvasElement;
-  /** Scroll progress through the pinned hero, 0 → 1. */
   getProgress: () => number;
   reducedMotion: boolean;
   onReady: () => void;
@@ -35,12 +34,6 @@ const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/**
- * Starts the hero scene: on WebGPU with the vgpu WGSL module, otherwise on
- * three's WebGL2 backend with the TSL port (./ink-tsl.ts). Resolves to a
- * teardown function, or null when only a software renderer is available
- * (the section keeps its CSS ground).
- */
 export async function startScene({
   canvas,
   getProgress,
@@ -54,9 +47,6 @@ export async function startScene({
     console.warn("[hero] GPU context lost:", why);
     onLost();
   };
-  // The device is made here, not by three: a plain device (three asks for
-  // every optional feature, which some drivers refuse), and software
-  // adapters are turned away before anything is built.
   const adapter = await navigator.gpu?.requestAdapter();
   let device: GPUDevice | undefined;
   if (adapter && !adapter.info.isFallbackAdapter) {
@@ -73,8 +63,6 @@ export async function startScene({
     antialias: true,
     alpha: false,
   });
-  // Colours are raw sRGB token values written out untouched, so the canvas
-  // ground is pixel-identical to the page's --ink.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   await renderer.init();
   const onContextLost = () => lost("webgl");
@@ -91,13 +79,10 @@ export async function startScene({
     canvas.addEventListener("webglcontextlost", onContextLost);
   }
 
-  // The vgpu callables take the same named inputs as the TSL port; only
-  // their static types are looser.
   const { sky } = device
     ? (tslExports<Ink>(inkModule)("sky") as unknown as typeof inkTsl)
     : inkTsl;
 
-  /* ----- uniforms ----- */
   const uTime = uniform(0);
   const uAspect = uniform(1);
   const uDpr = uniform(1);
@@ -124,7 +109,6 @@ export async function startScene({
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
   const dummy = new THREE.Object3D();
 
-  /* ----- petals ----- */
   const PETALS = 140;
   const petalGeometry = new THREE.PlaneGeometry(0.1, 0.055);
   const petalMaterial = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
@@ -145,7 +129,6 @@ export async function startScene({
     return [r(1), r(2), r(3), r(4)];
   });
 
-  /* ----- theme ----- */
   const scratch = new THREE.Color();
   function readToken(style: CSSStyleDeclaration, name: string, out: THREE.Vector3) {
     scratch.setStyle(
@@ -162,10 +145,8 @@ export async function startScene({
     readToken(style, "--accent", uAccent.value);
   }
 
-  /* ----- size ----- */
   let width = 0;
   let height = 0;
-  // Tier by viewport and pointer type; core/memory hints lie in some browsers.
   let maxDpr =
     window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches
       ? 1.5
@@ -188,7 +169,6 @@ export async function startScene({
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
 
-  /* ----- choreography ----- */
   let elapsed = 0;
 
   function update() {
@@ -197,12 +177,10 @@ export async function startScene({
     const wide = camera.aspect >= 1.05;
     uTime.value = t;
 
-    // Push in and sink with the scroll.
     const dive = ease(seg(p, 0.3, 1));
     camera.position.set(0, lerp(0, -0.6, dive), lerp(9, 6.5, dive));
     camera.lookAt(0, 0, 0);
 
-    /* petals: drift down-wind, wrapped in a box around the stage */
     for (let i = 0; i < PETALS; i++) {
       const [a, b, c, d] = petalSeeds[i];
       const fall = t * (0.25 + b * 0.5);
@@ -218,23 +196,17 @@ export async function startScene({
     }
     petals.instanceMatrix.needsUpdate = true;
 
-    // The sun sits behind the print: right of the copy on wide screens,
-    // above it on narrow ones. It swells as the scroll dives in.
     uSun.value.set(wide ? 0.72 : 0.5, wide ? 0.46 : 0.3);
     uSunR.value = (wide ? 0.36 : 0.2) * (1 + dive * 0.5);
     uRush.value = dive * 0.9;
   }
 
-  /* ----- loop ----- */
   let running = false;
   let lastNow = 0;
   let needsRender = false;
   let started = false;
-  // Reduced motion: one still frame, redrawn on scroll, resize and switch.
   let still = reducedMotion;
 
-  // Frame budget: after warm-up, if most frames in a window miss ~24 fps,
-  // drop to 1× pixel ratio, then stop animating.
   let frames = 0;
   let sampled = 0;
   let slow = 0;

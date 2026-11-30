@@ -9,15 +9,12 @@ import { liquidCursor } from "./liquid";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/** Smooth scroll, the hero intro and exit, section reveals, panel cuts and the liquid cursor. */
 export default function Motion() {
   useGSAP(() => {
     const root = document.documentElement;
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // From here GSAP owns the hide-at-rest states (the timed CSS fallback
-      // only covers a page where this never ran).
       root.classList.add("gsap-ready");
 
       const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -64 } });
@@ -30,8 +27,6 @@ export default function Motion() {
       intro
         .fromTo(".hero .rise", { yPercent: 115, opacity: 1 }, { yPercent: 0, duration: 1, stagger: 0.09, clearProps: "transform" }, 0.15)
         .fromTo(".hero .rise-soft", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07, clearProps: "transform" }, 0.5)
-        // Built only after the intro, so scrolling back up never restores
-        // the hidden intro state.
         .add(() => {
           gsap.fromTo(
             ".hero-copy, .hero-jp",
@@ -53,7 +48,6 @@ export default function Motion() {
           { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", clearProps: "transform", scrollTrigger: { trigger: el, start: "top 94%", once: true } },
         );
       }
-      // Panels land one after another, like frames being inked.
       ScrollTrigger.batch("[data-panel]", {
         start: "top 88%",
         once: true,
@@ -76,7 +70,6 @@ export default function Motion() {
       return saveData() ? undefined : liquidCursor();
     });
 
-    // Hovering a panel cuts it: a crescent and speed lines from sakuga-vfx.
     const onOver = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const panel = (e.target as Element).closest?.("[data-slash]");

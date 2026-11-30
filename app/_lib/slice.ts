@@ -1,6 +1,5 @@
 export type Point = { x: number; y: number };
 
-/** Where the segment a → b crosses a w×h box: 0..1 along it, or null. */
 export function crossing(a: Point, b: Point, w: number, h: number): [enter: number, leave: number] | null {
   let enter = 0;
   let leave = 1;
@@ -20,7 +19,6 @@ export function crossing(a: Point, b: Point, w: number, h: number): [enter: numb
   return enter < leave ? [enter, leave] : null;
 }
 
-/** The two halves of a w×h box cut along the line through p and q. */
 export function halves(w: number, h: number, p: Point, q: Point): [Point[], Point[]] {
   const box = [
     { x: 0, y: 0 },

@@ -1,6 +1,5 @@
 import { SITE_URL, me, projects, skills, works } from "../_lib/site";
 
-// llms.txt (https://llmstxt.org): a plain-markdown brief of the site.
 export const dynamic = "force-static";
 
 export function GET() {

@@ -1,9 +1,5 @@
 @import "tailwindcss";
 
-/* ============ Tokens ============
-   Ink, paper and one accent, the dragon's jade. The hero scene reads --ink,
-   --paper and --accent. */
-
 :root {
   --ink: #0c0a09;
   --paper: #efe8da;
@@ -13,7 +9,6 @@
   --accent: #25e6b0;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* sakuga-vfx controls, re-inked: square corners, hard ink shadows. */
   --sk-card: var(--white);
   --sk-ink: var(--ink);
   --sk-dim: var(--dim);
@@ -29,8 +24,6 @@ html,
 body {
   overflow-x: clip;
 }
-/* The pointer is a katana, tip first; over anything clickable the blade
-   turns jade. */
 html {
   cursor: url("/cursor-katana.svg") 2 2, auto;
 }
@@ -41,7 +34,6 @@ sakuga-tooltip::part(button),
 sakuga-toast::part(close) {
   cursor: url("/cursor-katana-cut.svg") 2 2, pointer;
 }
-/* The ink the blade leaves (components/liquid.ts). */
 .liquid {
   position: fixed;
   inset: 0;
@@ -90,8 +82,6 @@ p {
   text-wrap: pretty;
 }
 
-/* ============ Nav ============ */
-
 .nav {
   position: fixed;
   inset: 0 0 auto 0;
@@ -105,7 +95,6 @@ p {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  /* Reads on ink, paper and both accents without a bar behind it. */
   color: #fff;
   mix-blend-mode: difference;
 }
@@ -133,8 +122,6 @@ p {
   }
 }
 
-/* ============ Buttons ============ */
-
 .btn {
   display: inline-block;
   padding: 0.85em 1.6em;
@@ -159,7 +146,6 @@ p {
 .btn:active {
   transform: scale(0.97);
 }
-/* The impact frame: one inverted beat on click (see _lib/fx.ts). */
 .btn.inv {
   background: var(--ink);
   color: var(--white);
@@ -195,7 +181,6 @@ sakuga-tooltip::part(tip) {
 sakuga-tooltip {
   margin-top: 0;
 }
-/* Before the control scripts load (or with JS off) they read as plain UI. */
 sakuga-button:not(:defined) {
   display: inline-block;
   padding: 0.85em 1.6em;
@@ -211,17 +196,13 @@ sakuga-toast:not(:defined) {
 sakuga-toast {
   position: fixed;
   left: 1rem;
-  /* Clear of the footer line, which sits at the very bottom of the page. */
   bottom: 4.5rem;
   z-index: 50;
-  /* Empty, it would still sit over the hero button and eat its clicks. */
   pointer-events: none;
 }
 sakuga-toast::part(close) {
   pointer-events: auto;
 }
-
-/* ============ Hero ============ */
 
 .hero {
   position: relative;
@@ -238,8 +219,6 @@ sakuga-toast::part(close) {
   padding: clamp(1rem, 4vw, 3rem);
   padding-bottom: clamp(1.5rem, 6svh, 4rem);
 }
-/* The CSS ground: what the hero is without WebGPU. A disc, screentone and
-   the dragon's kanji. The canvas covers it once the scene is ready. */
 .hero-ground {
   position: absolute;
   inset: 0;
@@ -279,9 +258,6 @@ sakuga-toast::part(close) {
 .hero[data-fx="ready"] .hero-canvas {
   opacity: 1;
 }
-/* The print: framed like a manga panel, leaning on the pointer and pushing
-   in with the scroll. The second dragon is painted
-   over it by the liquid cursor. */
 .hero-art {
   --px: 0;
   --py: 0;
@@ -305,12 +281,9 @@ sakuga-toast::part(close) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* The picture moves against its frame: depth inside the panel. */
   transform: scale(calc(1.1 + var(--hp, 0) * 0.3))
     translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 9px + var(--hp, 0) * -4%), 0);
 }
-/* Two frames side by side, the drawing and its painted copy (liquid.ts). The
-   frame shows the first, and the origin is that half's centre. */
 .hero-art video {
   width: 200%;
   max-width: none;
@@ -370,7 +343,6 @@ sakuga-toast::part(close) {
   align-items: center;
   gap: 0.4rem 0.8rem;
 }
-/* The handle, stamped like a seal. */
 .kicker b {
   padding: 0.3em 0.6em 0.25em;
   background: var(--accent);
@@ -387,14 +359,12 @@ sakuga-toast::part(close) {
   flex-direction: column;
   font-size: clamp(2rem, min(10.4vw, 17svh), 9rem);
   line-height: 0.92;
-  /* Paper-white with a hard ink edge so it holds over the print. */
   text-shadow:
     0.035em 0.045em 0 var(--ink),
     -2px -2px 0 var(--ink),
     2px -2px 0 var(--ink),
     -2px 2px 0 var(--ink);
 }
-/* A clip-path mask keeps accents and the shadow, which overflow would cut. */
 .mask {
   display: block;
   clip-path: inset(-0.3em -0.2em -0.08em -0.2em);
@@ -420,16 +390,12 @@ sakuga-toast::part(close) {
   }
 }
 
-/* ============ Sections ============ */
-
 .works,
 .projects,
 .contact {
   position: relative;
   padding: clamp(4rem, 12vw, 9rem) clamp(1rem, 4vw, 3rem);
 }
-/* A spiked edge, like the border of a shout balloon, cut into the section
-   above. */
 .works::before,
 .projects::before,
 .contact::before {
@@ -465,8 +431,6 @@ h2 {
   font-size: clamp(2.6rem, 12vw, 9rem);
 }
 
-/* ----- Work: manga panels on paper ----- */
-
 .works {
   background: var(--paper);
   color: var(--ink);
@@ -494,7 +458,6 @@ h2 {
   .panel {
     grid-column: span 6;
   }
-  /* The main card runs the full row. */
   .panel:first-child {
     grid-column: span 12;
     min-height: clamp(20rem, 38vw, 28rem);
@@ -508,7 +471,6 @@ h2 {
   font-size: clamp(9rem, 24vw, 19rem);
   line-height: 1;
   color: transparent;
-  /* Screentone-filled glyph. */
   background: radial-gradient(circle, var(--ink) 1.5px, transparent 1.9px) 0 0 / 7px 7px;
   -webkit-background-clip: text;
   background-clip: text;
@@ -544,7 +506,6 @@ h2 {
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  /* Accent letters with a hard ink edge. */
   color: var(--accent);
   -webkit-text-stroke: 2px var(--ink);
   paint-order: stroke fill;
@@ -569,7 +530,6 @@ h2 {
   font-weight: 700;
   white-space: nowrap;
 }
-/* Hover inverts the panel in one beat: no fade, like an impact frame. */
 @media (hover: hover) and (pointer: fine) {
   .panel:hover {
     transform: translate(-4px, -5px);
@@ -587,8 +547,6 @@ h2 {
   }
 }
 
-/* ----- Projects: covers on ink ----- */
-
 .projects {
   background: var(--ink);
   color: var(--paper);
@@ -597,8 +555,6 @@ h2 {
   background: var(--paper);
   color: var(--ink);
 }
-/* One row: a native horizontal scroller with snap points. The side
-   padding bleeds it to the screen edges. */
 .cards {
   --pad: clamp(1rem, 4vw, 3rem);
   display: flex;
@@ -615,7 +571,6 @@ h2 {
   flex: 0 0 clamp(16.5rem, 28vw, 24rem);
   scroll-snap-align: start;
 }
-/* Phones: one card a screen, so no card is cut mid-word at the edge. */
 @media (max-width: 480px) {
   .card {
     flex-basis: calc(100vw - 2 * var(--pad));
@@ -682,7 +637,6 @@ h2 {
   line-height: 1;
   color: var(--ink);
 }
-/* The kind, stamped on the corner of the cover. */
 .card-cover b {
   position: absolute;
   left: 0;
@@ -702,8 +656,6 @@ h2 {
   position: absolute;
   inset: 0;
 }
-
-/* ----- Project modal ----- */
 
 .project-modal {
   width: min(64rem, calc(100vw - 2rem));
@@ -739,7 +691,6 @@ h2 {
 .project-modal h3 {
   font-size: clamp(1.1rem, 0.2rem + 4.6vw, 3.6rem);
 }
-/* As tall as the close button beside it, so the title clears it. */
 .project-modal .chapter {
   min-height: 2.75rem;
   margin: 0;
@@ -765,7 +716,6 @@ h2 {
 .modal-close:active {
   transform: scale(0.97);
 }
-/* Screenshots: a strip to swipe, each at its own proportions. */
 .modal-shots {
   display: flex;
   gap: 1rem;
@@ -804,8 +754,6 @@ h2 {
     box-shadow: 11px 13px 0 var(--accent);
   }
 }
-
-/* ----- Contact: the accent ----- */
 
 .contact {
   background: var(--accent);
@@ -847,10 +795,6 @@ h2 {
   text-decoration: underline 2px;
   text-underline-offset: 3px;
 }
-
-/* ============ Hide-at-rest ============
-   Only under html.js-anim (inline boot script). GSAP takes over when it
-   runs; if it never does, the timed fallback shows everything. */
 
 @media (prefers-reduced-motion: no-preference) {
   html.js-anim .rise,

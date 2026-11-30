@@ -1,7 +1,3 @@
-// A thin, typed door to the sakuga-vfx core (window.SakugaFX, MIT,
-// github.com/finktheartist/sakuga-vfx). Effects are drawn in page
-// coordinates on the core's one canvas; with reduced motion they no-op.
-
 type Effect = (x: number, y: number, o?: Record<string, unknown>) => void;
 type Box = { x: number; y: number; w: number; h: number };
 type Fx = Record<
@@ -24,7 +20,6 @@ declare global {
 const INK = "#0c0a09";
 const WHITE = "#fffdf7";
 
-/** The core, re-inked to this page: paper, ink and the current accent. */
 export function fx(): Fx | undefined {
   const core = window.SakugaFX;
   if (!core) return undefined;
@@ -42,7 +37,6 @@ export function fx(): Fx | undefined {
   return core;
 }
 
-/** The button's impact frame, for a link: invert, burst, crystals, ドン. */
 export function impact(el: HTMLElement) {
   const f = fx();
   if (!f) return;
@@ -57,7 +51,6 @@ export function impact(el: HTMLElement) {
   f.sfx("don", c.x + 10, c.y - 84, { size: 170, rot: -0.12, life: 1.05, col: WHITE, edge: INK });
 }
 
-/** Every contact click is a lead. */
 export function lead(channel: string) {
   (window.dataLayer ??= []).push({ event: "generate_lead", channel });
 }

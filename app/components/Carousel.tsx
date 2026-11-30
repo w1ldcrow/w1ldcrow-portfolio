@@ -2,11 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/**
- * One row of cards that passes on its own and by the arrows. It is a native
- * horizontal scroller with snap points, so touch, trackpad and keyboard
- * work without any of this script.
- */
 export default function Carousel({ label, children }: { label: string; children: ReactNode }) {
   const trackRef = useRef<HTMLUListElement | null>(null);
 
@@ -16,13 +11,11 @@ export default function Carousel({ label, children }: { label: string; children:
     const card = track.firstElementChild as HTMLElement | null;
     const by = (card?.offsetWidth ?? track.clientWidth) + parseFloat(getComputedStyle(track).columnGap || "0");
     const end = track.scrollWidth - track.clientWidth - 4;
-    // Past either end it wraps around.
     if (dir > 0 && track.scrollLeft >= end) track.scrollTo({ left: 0, behavior: "smooth" });
     else if (dir < 0 && track.scrollLeft <= 4) track.scrollTo({ left: end, behavior: "smooth" });
     else track.scrollBy({ left: dir * by, behavior: "smooth" });
   }
 
-  // Auto-pass while on screen, unless the visitor is on it or wants less motion.
   useEffect(() => {
     const track = trackRef.current;
     if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

@@ -18,11 +18,6 @@ import {
   vec3,
 } from "three/tsl";
 
-/* TSL port of ink.wgsl for three's WebGL2 backend, which cannot compile
-   WGSL. The WebGPU path uses the vgpu module itself; keep the two in step —
-   same names, inputs and constants. Only the noise differs: MaterialX
-   perlin stands in for vgpu's simplex. */
-
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;

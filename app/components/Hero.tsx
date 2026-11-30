@@ -6,19 +6,6 @@ import { saveData } from "../_lib/fx";
 import { me } from "../_lib/site";
 import ImpactLink from "./ImpactLink";
 
-/**
- * The pinned hero: a framed dragon over a live ink ground of sun, clouds,
- * speed lines and petals. The print is a public domain drawing of the Chinese
- * school; its video holds the drawing and a painted copy side by side, and
- * the liquid cursor uncovers the copy. The ground is three.js: WebGPU shades it with the vgpu WGSL module (./hero/ink.wgsl),
- * browsers without WebGPU get the WebGL2 backend and the TSL port. With
- * Save-Data on, on a software renderer, or if it fails, the CSS ground
- * shows on its own.
- *
- * `data-fx` on the section is idle | loading | ready | off. `--hp` is the
- * 0 → 1 scroll progress through the section, and `--px` / `--py` the
- * pointer, -1 → 1: the print leans and zooms on them.
- */
 export default function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -45,7 +32,6 @@ export default function Hero() {
     };
   }, []);
 
-  // The print leans toward the pointer (fine pointers only).
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -65,8 +51,6 @@ export default function Hero() {
     };
   }, []);
 
-  // The dragon moves while it is on screen. Reduced motion and Save-Data keep
-  // the still, and nothing downloads before the page has loaded.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || saveData() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -83,8 +67,6 @@ export default function Hero() {
     };
   }, []);
 
-  // Scene lifecycle: create after load when the hero is near, dispose when
-  // it is far, recreate on return. `generation` drops stale async starts.
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
@@ -117,8 +99,6 @@ export default function Hero() {
           onReady: () => {
             if (mine === generation) section.dataset.fx = "ready";
           },
-          // Device lost (often another app holding the GPU): release, then
-          // retry on a fresh device a few times before staying on the CSS.
           onLost: () => {
             end();
             if (++lost <= 3) start();
@@ -176,7 +156,6 @@ export default function Hero() {
             sizes="(min-width: 768px) 40vw, 70vw"
             priority
           />
-          {/* The print, moving. The still holds the frame until it plays. */}
           <video
             ref={videoRef}
             muted
@@ -189,7 +168,6 @@ export default function Hero() {
             <source src="/hero/dragons.webm" type="video/webm" />
             <source src="/hero/dragons.mp4" type="video/mp4" />
           </video>
-          {/* Where the liquid cursor uncovers the painted dragon (liquid.ts). */}
           <canvas className="hero-reveal" aria-hidden />
         </div>
         <p className="hero-jp" aria-hidden>

@@ -26,8 +26,6 @@ export type Work = {
   stack: string[];
 };
 
-// Source: linkedin.com/in/w1ldcrow (read 2026-11-18). The two DUX stints
-// share the first, full-width card.
 export const works: Work[] = [
   {
     company: "Grupo DUX",
@@ -81,11 +79,9 @@ export type Project = {
   kind: string;
   line: string;
   tags: string[];
-  /** Cover in public/projects/<image>.webp; without one the card shows `kanji`. */
   image?: string;
   kanji: string;
   href?: string;
-  /** Shown in the project's modal, with its screenshots (a key of shots.json). */
   summary: string;
   shots?: string;
 };

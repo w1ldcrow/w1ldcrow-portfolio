@@ -1,12 +1,7 @@
-// Hero ground: flat manga tones only (two tones, a line, screentone between).
-// Pure functions; three.js owns the stages and calls these through vgpu/three.
-// Colours are sRGB values straight from the CSS tokens.
-
 import { fbmSimplex3d } from "@vgpu/wgsl-std/noise/simplex";
 import { hash1 } from "@vgpu/wgsl-std/hash";
 import { saturate } from "@vgpu/wgsl-std/math";
 
-// Screentone: a 45° dot grid in CSS pixels. `amount` 0..1 is ink coverage.
 fn tone(pixel: vec2f, cell: f32, amount: f32) -> f32 {
   let r = vec2f(pixel.x + pixel.y, pixel.y - pixel.x) * 0.7071 / cell;
   let d = length(fract(r) - 0.5);
@@ -14,8 +9,6 @@ fn tone(pixel: vec2f, cell: f32, amount: f32) -> f32 {
   return (1.0 - smoothstep(radius - 0.05, radius + 0.05, d)) * step(0.001, amount);
 }
 
-// The ground: ink night, two flat cloud tones with screentone, a sun disc
-// the clouds cut across, and radial speed lines that open with `rush`.
 export fn sky(
   uv: vec2f,
   pixel: vec2f,

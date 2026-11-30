@@ -1,16 +1,8 @@
-// Liquid ink behind the pointer: a small stable-fluids simulation (advect,
-// project, splat) whose dye is cut at a threshold, so it reads as flat ink
-// with a screentone rim. The canvas blends with `difference`: text under the
-// liquid inverts and stays readable, and the katana cursor stays native.
-// Over the hero print it does not invert: it uncovers the painted dragon,
-// drawn on .hero-reveal so it sits under the headline.
-
-const SIM = 128; // velocity rows
-const DYE = 512; // ink rows
+const SIM = 128;
+const DYE = 512;
 const JACOBI = 18;
-// Maps every pixel outside the print (the test needs w > 0).
 const NOWHERE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 9, 9, 0, 1];
-const IDLE_MS = 4000; // longer than the ink takes to fade
+const IDLE_MS = 4000;
 
 const VERT = `#version 300 es
 out vec2 uv;
@@ -19,14 +11,13 @@ void main() {
   gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-// Distances and velocities are in viewport heights, so cells are square.
 const HEAD = `#version 300 es
 precision highp float;
 in vec2 uv;
 out vec4 o;
 uniform sampler2D a, b;
-uniform vec2 px, from, to, push;
-uniform float aspect, dt, radius, fade;
+uniform vec2 px, from, to, push, kind, fade;
+uniform float aspect, dt, radius;
 float ink() {
   vec2 p = uv * vec2(aspect, 1.0) - from, d = to - from;
   p -= d * clamp(dot(p, d) / max(dot(d, d), 1e-9), 0.0, 1.0);
@@ -45,7 +36,6 @@ const FRAG = {
     o = vec4(mix(v, push, ink()), 0.0, 1.0);
   }`,
   curl: `void main() { o = vec4(0.5 * (R.y - L.y - T.x + B.x)); }`,
-  // Vorticity confinement: keeps the eddies, so the edges tear.
   vorticity: `void main() {
     vec2 n = vec2(abs(T.x) - abs(B.x), abs(L.x) - abs(R.x));
     n *= 26.0 * texture(a, uv).x / (length(n) + 1e-4);
@@ -56,37 +46,32 @@ const FRAG = {
   project: `void main() {
     o = vec4(texture(b, uv).xy - 0.5 * vec2(R.x - L.x, T.x - B.x), 0.0, 1.0);
   }`,
-  dye: `void main() { o = vec4(max(texture(a, back()).x * exp(-fade * dt), ink())); }`,
-  // Screentone dots grow into the solid: the same 45° grid as the hero.
+  dye: `void main() { o = vec4(max(texture(a, back()).xy * exp(-fade * dt), kind * ink()), 0.0, 1.0); }`,
   show: `uniform vec3 paper, accent;
   uniform float edge, cell;
   uniform vec2 view;
   uniform mat4 inverse_;
   void main() {
-    // Not over the print: that part belongs to the painted dragon.
     vec4 q = inverse_ * vec4(uv.x * view.x, (1.0 - uv.y) * view.y, 0.0, 1.0);
-    float outside = step(0.5 * q.w, max(abs(q.x), abs(q.y)));
-    float d = texture(a, uv).x, w = max(fwidth(d), 1e-4);
+    vec2 off = max(abs(q.xy / q.w) - 0.5, 0.0) * vec2(1.0, 16.0 / 11.0);
+    float d = texture(a, uv).y * smoothstep(0.12, 0.42, length(off)), w = max(fwidth(d), 1e-4);
     float solid = smoothstep(0.3 - w, 0.3 + w, d);
     vec2 g = vec2(gl_FragCoord.x + gl_FragCoord.y, gl_FragCoord.y - gl_FragCoord.x) * 0.7071 / cell;
     float r = sqrt(clamp((d - 0.2) / 0.1, 0.0, 1.0)) * 0.5, s = 0.75 / cell;
     float dot_ = r > 0.0 ? 1.0 - smoothstep(r - s, r + s, length(fract(g) - 0.5)) : 0.0;
     float k = max(solid, dot_);
-    o = vec4(gl_FragCoord.y < edge ? accent : paper, 1.0) * k * outside;
+    o = vec4(gl_FragCoord.y < edge ? accent : paper, 1.0) * k;
   }`,
-  // The print's own pixels: where each one lands on screen, it reads the ink.
   reveal: `uniform vec3 tint;
   uniform mat4 forward;
   uniform vec2 view;
-  uniform vec3 zoom; // the picture inside the print: shift, then scale
+  uniform vec3 zoom;
   void main() {
     vec4 q = forward * vec4(uv.x - 0.5, 0.5 - uv.y, 0.0, 1.0);
     float d = texture(a, vec2(q.x / view.x, q.w - q.y / view.y) / q.w).x;
     float w = max(fwidth(d), 1e-4);
     float k = smoothstep(0.2 - w, 0.2 + w, d);
-    // A hard jade line where one dragon tears into the other.
     float rim = 1.0 - smoothstep(0.225 - w, 0.225 + w, d);
-    // The painted copy is the right half of the video's frame.
     vec2 p = (vec2(uv.x, 1.0 - uv.y) - 0.5 - zoom.xy) / zoom.z + 0.5;
     vec3 c = mix(texture(b, vec2(0.5 + 0.5 * clamp(p.x, 0.002, 1.0), p.y)).rgb, tint, rim);
     o = vec4(c, 1.0) * k;
@@ -96,7 +81,6 @@ const FRAG = {
 type Name = keyof typeof FRAG;
 type Target = { tex: WebGLTexture; fbo: WebGLFramebuffer | null; w: number; h: number };
 
-/** Starts on the first mouse move. Returns the teardown. */
 export function liquidCursor(): () => void {
   let stop: (() => void) | null = null;
   let lost = 0;
@@ -155,7 +139,6 @@ function start(onLost: () => void): (() => void) | null {
   }
   const locations = new Map<string, WebGLUniformLocation | null>();
 
-  /* ----- targets ----- */
   function target(rows: number, format: number): Target {
     const w = Math.max(1, Math.round((rows * canvas.width) / canvas.height));
     const tex = gl.createTexture();
@@ -182,7 +165,7 @@ function start(onLost: () => void): (() => void) | null {
     }
     const { RG16F, R16F } = gl;
     targets = [RG16F, RG16F, R16F, R16F, R16F].map((format) => target(SIM, format));
-    targets.push(target(DYE, R16F), target(DYE, R16F));
+    targets.push(target(DYE, RG16F), target(DYE, RG16F));
   }
 
   function pass(name: Name, out: Target | null, a: Target, b: { tex: WebGLTexture }, values: Record<string, number[]>) {
@@ -208,7 +191,6 @@ function start(onLost: () => void): (() => void) | null {
 
   let disposed = false;
 
-  /* ----- the painted dragon ----- */
   const print = document.querySelector<HTMLElement>(".hero-art");
   const pin = print?.offsetParent;
   const paint = print?.querySelector<HTMLCanvasElement>(".hero-reveal")?.getContext("2d");
@@ -218,13 +200,10 @@ function start(onLost: () => void): (() => void) | null {
     gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
   for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-  // The same element the print shows: both dragons are on the same frame.
   const video = print?.querySelector("video");
   let shown = -1;
-  // Unit square centred on the print → CSS pixels on screen (a homography in
-  // a 4×4, as the print leans in perspective). Null when it is off screen.
   function placePrint() {
-    if (!video || video.readyState < 2 || !print || !pin || !paint) return null;
+    if (!video || !print || !pin || !paint) return null;
     const box = pin.getBoundingClientRect();
     if (box.bottom <= 0) return null;
     const w = print.clientWidth;
@@ -250,7 +229,6 @@ function start(onLost: () => void): (() => void) | null {
     paint?.clearRect(0, 0, paint.canvas.width, paint.canvas.height);
   }
 
-  /* ----- loop ----- */
   const contact = document.querySelector(".contact");
   const color = (token: string) => {
     const hex = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -262,7 +240,6 @@ function start(onLost: () => void): (() => void) | null {
   let moved = 0;
   let frames = 0;
   let slow = 0;
-  // The pointer in viewport heights, y up.
   let to: number[] | null = null;
   let from: number[] | null = null;
 
@@ -276,7 +253,6 @@ function start(onLost: () => void): (() => void) | null {
     raf = requestAnimationFrame(frame);
     const raw = last ? (now - last) / 1000 : 1 / 60;
     last = now;
-    // Frame budget: a page that keeps missing ~30 fps loses the ink.
     if (raw > 1 / 30) slow++;
     if (++frames === 90) {
       if (slow > 60) return dispose();
@@ -289,8 +265,9 @@ function start(onLost: () => void): (() => void) | null {
     const dx = head[0] - tail[0];
     const dy = head[1] - tail[1];
     const speed = Math.hypot(dx, dy) / dt;
-    // Violent over the hero, where it uncovers; calm over the reading parts.
-    const wild = pin ? pin.getBoundingClientRect().bottom > (1 - head[1]) * window.innerHeight : false;
+    const area = print?.getBoundingClientRect();
+    const [x, y] = [head[0] * window.innerHeight, (1 - head[1]) * window.innerHeight];
+    const wild = area ? x > area.left && x < area.right && y > area.top && y < area.bottom : false;
     const grow = Math.min(1, speed / 2.5);
     const radius = speed > 0.02 ? (wild ? 0.06 + 0.07 * grow : 0.011 + 0.017 * grow) : 0;
     const k = speed > 0 ? (wild ? 0.8 * Math.min(speed, 4) : 0.55 * Math.min(speed, 3)) / speed / dt : 0;
@@ -302,7 +279,8 @@ function start(onLost: () => void): (() => void) | null {
       aspect: [canvas.width / canvas.height],
       dt: [dt],
       radius: [radius],
-      fade: [wild ? 0.5 : 1.9],
+      kind: wild ? [1, 0] : [0, 1],
+      fade: [0.5, 1.9],
     };
 
     let [v, v2, p, p2, d, d2] = [0, 1, 2, 3, 5, 6].map((i) => targets[i]);
@@ -326,7 +304,7 @@ function start(onLost: () => void): (() => void) | null {
     gl.clear(gl.COLOR_BUFFER_BIT);
     const view = [window.innerWidth, window.innerHeight];
     const place = placePrint();
-    if (place) {
+    if (place && place.video.readyState >= 2) {
       const { width, height, paint, video, zoom } = place;
       const size = { ...d, fbo: null, w: width, h: height };
       if (video.currentTime !== shown) {
@@ -341,7 +319,6 @@ function start(onLost: () => void): (() => void) | null {
       paint.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
-    // On the accent ground the ink inverts by the accent, so it lands black.
     const edge = contact ? window.innerHeight - contact.getBoundingClientRect().top : 0;
     pass("show", null, d, d, {
       paper,
@@ -363,7 +340,6 @@ function start(onLost: () => void): (() => void) | null {
     canvas.hidden = false;
     raf = requestAnimationFrame(frame);
   };
-  // Re-entering elsewhere must not draw a stroke across the page.
   const onLeave = () => (from = to = null);
   const onContextLost = () => {
     dispose();

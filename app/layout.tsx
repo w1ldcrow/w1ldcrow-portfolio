@@ -34,12 +34,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0c0a09" };
 
-// Hide-at-rest states are scoped to this class, so content shows with JS off.
 const boot = `document.documentElement.classList.add("js-anim")`;
 
-// The sakuga-vfx controls are plain scripts, loaded as the project asks
-// (script tags, not modules). Each carries the shared core; the first one
-// loaded sets window.SakugaFX and the rest reuse it.
 const SAKUGA = ["button", "toast", "tooltip"];
 
 export default function RootLayout({ children }: { children: ReactNode }) {

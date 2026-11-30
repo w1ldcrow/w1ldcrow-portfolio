@@ -11,15 +11,9 @@ import { sliceCovers } from "./slice";
 
 const SHOTS = shots as unknown as Record<string, [name: string, width: number, height: number][]>;
 
-/**
- * The project row. A card opens a modal with the project's summary and a
- * strip of screenshots; the way out to the live project is inside it. A fast
- * mouse swipe cuts the covers (./slice.ts).
- */
 export default function Projects() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  // Kept after closing, so the modal does not empty while it leaves.
   const [shown, setShown] = useState<Project>(projects[0]);
 
   useEffect(() => {
@@ -69,7 +63,6 @@ export default function Projects() {
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
-            {/* Stretched over the card: the whole card opens the modal. */}
             <button type="button" className="card-open" aria-haspopup="dialog" onClick={() => open(project)}>
               <span className="sr-only">Open {project.name}</span>
             </button>
@@ -82,7 +75,6 @@ export default function Projects() {
         className="project-modal"
         aria-labelledby="project-title"
         data-lenis-prevent
-        // A click on the backdrop lands on the dialog itself.
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}

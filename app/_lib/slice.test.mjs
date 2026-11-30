@@ -1,4 +1,3 @@
-// node --test app/_lib/slice.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
 import { crossing, halves } from "./slice.ts";
