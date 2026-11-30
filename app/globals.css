@@ -1,0 +1,864 @@
+@import "tailwindcss";
+
+/* ============ Tokens ============
+   Ink, paper and one accent, the dragon's jade. The hero scene reads --ink,
+   --paper and --accent. */
+
+:root {
+  --ink: #0c0a09;
+  --paper: #efe8da;
+  --white: #fffdf7;
+  --tone: #cfc6b3;
+  --dim: #5c564b;
+  --accent: #25e6b0;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* sakuga-vfx controls, re-inked: square corners, hard ink shadows. */
+  --sk-card: var(--white);
+  --sk-ink: var(--ink);
+  --sk-dim: var(--dim);
+  --sk-soft: var(--ink);
+  --sk-pri: var(--accent);
+  --sk-acc: var(--accent);
+  --sk-on-pri: var(--ink);
+  --sk-track: var(--tone);
+  --sk-r: 0px;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+/* The pointer is a katana, tip first; over anything clickable the blade
+   turns jade. */
+html {
+  cursor: url("/cursor-katana.svg") 2 2, auto;
+}
+a,
+button,
+sakuga-button::part(button),
+sakuga-tooltip::part(button),
+sakuga-toast::part(close) {
+  cursor: url("/cursor-katana-cut.svg") 2 2, pointer;
+}
+/* The ink the blade leaves (components/liquid.ts). */
+.liquid {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+html {
+  background: var(--ink);
+  scroll-behavior: smooth;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-weight: 400;
+  line-height: 0.98;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* ============ Nav ============ */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 3vw, 2rem);
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* Reads on ink, paper and both accents without a bar behind it. */
+  color: #fff;
+  mix-blend-mode: difference;
+}
+@media (max-width: 380px) {
+  .nav {
+    gap: 0.7rem;
+    font-size: 0.74rem;
+  }
+}
+.nav a:first-child {
+  margin-right: auto;
+}
+.nav b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2em;
+}
+.nav a {
+  padding: 0.4rem 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    text-decoration: underline 3px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* ============ Buttons ============ */
+
+.btn {
+  display: inline-block;
+  padding: 0.85em 1.6em;
+  border: 3px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 6px 7px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out);
+}
+.btn-alt {
+  background: var(--white);
+}
+.hero .btn {
+  border-color: var(--paper);
+  box-shadow: 6px 7px 0 var(--paper);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+/* The impact frame: one inverted beat on click (see _lib/fx.ts). */
+.btn.inv {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: none;
+}
+.hero .btn.inv {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translate(-2px, -2px);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+}
+
+sakuga-button::part(button) {
+  font-family: var(--font-display), sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+sakuga-button::part(button) {
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem);
+  padding: 0.85em 1.6em;
+  white-space: nowrap;
+}
+sakuga-tooltip::part(tip) {
+  border-radius: 0;
+}
+sakuga-tooltip {
+  margin-top: 0;
+}
+/* Before the control scripts load (or with JS off) they read as plain UI. */
+sakuga-button:not(:defined) {
+  display: inline-block;
+  padding: 0.85em 1.6em;
+  border: 3px solid var(--ink);
+  background: var(--white);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+sakuga-tooltip:not(:defined),
+sakuga-toast:not(:defined) {
+  display: none;
+}
+sakuga-toast {
+  position: fixed;
+  left: 1rem;
+  /* Clear of the footer line, which sits at the very bottom of the page. */
+  bottom: 4.5rem;
+  z-index: 50;
+  /* Empty, it would still sit over the hero button and eat its clicks. */
+  pointer-events: none;
+}
+sakuga-toast::part(close) {
+  pointer-events: auto;
+}
+
+/* ============ Hero ============ */
+
+.hero {
+  position: relative;
+  height: 240svh;
+}
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1rem, 4vw, 3rem);
+  padding-bottom: clamp(1.5rem, 6svh, 4rem);
+}
+/* The CSS ground: what the hero is without WebGPU. A disc, screentone and
+   the dragon's kanji. The canvas covers it once the scene is ready. */
+.hero-ground {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, rgb(239 232 218 / 0.13) 1.3px, transparent 1.7px) 0 0 / 9px 9px,
+    var(--ink);
+}
+.hero-ground::before {
+  content: "";
+  position: absolute;
+  right: 12%;
+  top: 14%;
+  width: min(46vw, 62svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero-ground span {
+  position: relative;
+  margin-left: 24%;
+  margin-bottom: 12svh;
+  font-family: var(--font-display);
+  font-size: min(46vw, 62svh);
+  line-height: 1;
+  color: var(--ink);
+}
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.hero[data-fx="ready"] .hero-canvas {
+  opacity: 1;
+}
+/* The print: framed like a manga panel, leaning on the pointer and pushing
+   in with the scroll. The second dragon is painted
+   over it by the liquid cursor. */
+.hero-art {
+  --px: 0;
+  --py: 0;
+  position: absolute;
+  top: 50%;
+  right: clamp(1.5rem, 9vw, 11rem);
+  height: min(80svh, 58vw);
+  aspect-ratio: 11 / 16;
+  border: 4px solid var(--paper);
+  box-shadow: 12px 14px 0 var(--accent);
+  overflow: clip;
+  transform: perspective(900px)
+    translate3d(calc(var(--px, 0) * -16px), calc(-50% + var(--py, 0) * -10px), 0)
+    rotateY(calc(var(--px, 0) * -5deg)) rotateX(calc(var(--py, 0) * 4deg)) rotate(2.5deg)
+    scale(calc(1 + var(--hp, 0) * 0.22));
+}
+.hero-art img,
+.hero-art video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The picture moves against its frame: depth inside the panel. */
+  transform: scale(calc(1.1 + var(--hp, 0) * 0.3))
+    translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 9px + var(--hp, 0) * -4%), 0);
+}
+.hero-art video:not([data-on]) {
+  opacity: 0;
+}
+.hero-reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .hero-art {
+    top: 4.4rem;
+    right: 50%;
+    height: min(40svh, 100vw);
+    transform: translateX(50%) rotate(2deg) scale(calc(1 + var(--hp, 0) * 0.22));
+  }
+}
+@media (max-height: 520px) {
+  .hero-art {
+    top: 50%;
+    right: 6vw;
+    height: 76svh;
+    transform: translateY(-50%) rotate(2deg) scale(calc(1 + var(--hp, 0) * 0.22));
+  }
+}
+.hero-jp {
+  position: absolute;
+  top: 5.5rem;
+  right: clamp(1rem, 4vw, 3rem);
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+  letter-spacing: 0.5em;
+  color: var(--paper);
+}
+.hero-copy {
+  position: relative;
+  display: grid;
+  gap: clamp(0.6rem, 2svh, 1.25rem);
+  justify-items: start;
+  max-width: 100%;
+}
+.kicker {
+  font-weight: 700;
+  font-size: clamp(0.8rem, 0.7rem + 0.5vw, 1rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+/* The handle, stamped like a seal. */
+.kicker b {
+  padding: 0.3em 0.6em 0.25em;
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25em;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+}
+.hero h1 {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(2rem, min(10.4vw, 17svh), 9rem);
+  line-height: 0.92;
+  /* Paper-white with a hard ink edge so it holds over the dragon. */
+  text-shadow:
+    0.035em 0.045em 0 var(--ink),
+    -1px -1px 0 var(--ink);
+}
+/* A clip-path mask keeps accents and the shadow, which overflow would cut. */
+.mask {
+  display: block;
+  clip-path: inset(-0.3em -0.2em -0.08em -0.2em);
+}
+.rise {
+  display: block;
+}
+.hero-line {
+  max-width: 24ch;
+  font-size: clamp(1.05rem, 0.9rem + 1vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 0 12px var(--ink), 0 0 2px var(--ink);
+}
+@media (max-height: 520px) and (max-width: 640px) {
+  .hero-line {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .hero-jp {
+    display: none;
+  }
+}
+
+/* ============ Sections ============ */
+
+.works,
+.projects,
+.contact {
+  position: relative;
+  padding: clamp(4rem, 12vw, 9rem) clamp(1rem, 4vw, 3rem);
+}
+/* A spiked edge, like the border of a shout balloon, cut into the section
+   above. */
+.works::before,
+.projects::before,
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: -22px 0 auto 0;
+  height: 23px;
+  background: inherit;
+  mask: conic-gradient(from 148deg at 50% 0, #000 64deg, #0000 0) 0 0 / 34px 100%;
+}
+.section-head {
+  margin-bottom: clamp(2rem, 6vw, 4rem);
+}
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.chapter b {
+  padding: 0.25em 0.6em;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+h2 {
+  font-size: clamp(2.6rem, 12vw, 9rem);
+}
+
+/* ----- Work: manga panels on paper ----- */
+
+.works {
+  background: var(--paper);
+  color: var(--ink);
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+.panel {
+  position: relative;
+  grid-column: span 12;
+  display: grid;
+  align-content: end;
+  gap: 0.35rem;
+  min-height: clamp(17rem, 34vw, 25rem);
+  padding: clamp(1.1rem, 2.6vw, 2rem);
+  border: 3px solid var(--ink);
+  background: var(--white);
+  box-shadow: 8px 9px 0 var(--ink);
+  overflow: clip;
+  transition: transform 180ms var(--ease-out);
+}
+@media (min-width: 800px) {
+  .panel {
+    grid-column: span 6;
+  }
+  /* The main card runs the full row. */
+  .panel:first-child {
+    grid-column: span 12;
+    min-height: clamp(20rem, 38vw, 28rem);
+  }
+}
+.panel-kanji {
+  position: absolute;
+  top: 0.02em;
+  right: 0.06em;
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 24vw, 19rem);
+  line-height: 1;
+  color: transparent;
+  /* Screentone-filled glyph. */
+  background: radial-gradient(circle, var(--ink) 1.5px, transparent 1.9px) 0 0 / 7px 7px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0.5;
+}
+.panel > :not(.panel-kanji) {
+  position: relative;
+}
+.panel-years {
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.panel h3 {
+  font-size: clamp(1.8rem, 1.1rem + 3.4vw, 3.6rem);
+}
+.panel-role {
+  font-weight: 700;
+}
+.panel-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  margin-top: 0.6rem;
+}
+.panel-stat b {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 1.6rem + 5vw, 5.5rem);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* Accent letters with a hard ink edge. */
+  color: var(--accent);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 4px 5px 0 var(--ink);
+}
+.panel-stat span {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.chips li {
+  padding: 0.15em 0.6em;
+  border: 2px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Hover inverts the panel in one beat: no fade, like an impact frame. */
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover {
+    transform: translate(-4px, -5px);
+    background: var(--ink);
+    color: var(--white);
+    box-shadow: 12px 14px 0 var(--accent);
+  }
+  .panel:hover .panel-kanji {
+    background-image: radial-gradient(circle, var(--accent) 1.5px, transparent 1.9px);
+    opacity: 0.9;
+  }
+  .panel:hover .panel-stat b {
+    -webkit-text-stroke-color: var(--white);
+    text-shadow: 4px 5px 0 var(--white);
+  }
+}
+
+/* ----- Projects: covers on ink ----- */
+
+.projects {
+  background: var(--ink);
+  color: var(--paper);
+}
+.projects .chapter b {
+  background: var(--paper);
+  color: var(--ink);
+}
+/* One row: a native horizontal scroller with snap points. The side
+   padding bleeds it to the screen edges. */
+.cards {
+  --pad: clamp(1rem, 4vw, 3rem);
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin-inline: calc(var(--pad) * -1);
+  padding: 0.5rem var(--pad) 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad);
+  scrollbar-width: none;
+}
+.card {
+  flex: 0 0 clamp(16.5rem, 28vw, 24rem);
+  scroll-snap-align: start;
+}
+/* Phones: one card a screen, so no card is cut mid-word at the edge. */
+@media (max-width: 480px) {
+  .card {
+    flex-basis: calc(100vw - 2 * var(--pad));
+  }
+}
+.carousel-arrows {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.carousel-arrows button {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 3px solid var(--paper);
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 5px 6px 0 var(--paper);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  transition: transform 160ms var(--ease-out);
+}
+.carousel-arrows button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .carousel-arrows button:hover {
+    transform: translate(-2px, -2px);
+  }
+  .carousel-arrows button:active {
+    transform: scale(0.97);
+  }
+}
+.card,
+.card > a {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+}
+.card-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.4rem;
+  border: 3px solid var(--paper);
+  background: var(--accent);
+  box-shadow: 7px 8px 0 var(--paper);
+  overflow: clip;
+  transition: transform 180ms var(--ease-out);
+}
+.card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-cover span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 8rem);
+  line-height: 1;
+  color: var(--ink);
+}
+/* The kind, stamped on the corner of the cover. */
+.card-cover b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0.3em 0.7em;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.card {
+  position: relative;
+}
+.card-open {
+  position: absolute;
+  inset: 0;
+}
+
+/* ----- Project modal ----- */
+
+.project-modal {
+  width: min(64rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 10px 12px 0 var(--accent);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.project-modal::backdrop {
+  background: rgb(12 10 9 / 0.86);
+}
+.project-modal[open] {
+  animation: modal-in 220ms var(--ease-out);
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.project-modal article {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  padding: clamp(1.1rem, 3vw, 2.25rem);
+}
+.project-modal h3 {
+  font-size: clamp(1.1rem, 0.2rem + 4.6vw, 3.6rem);
+}
+/* As tall as the close button beside it, so the title clears it. */
+.project-modal .chapter {
+  min-height: 2.75rem;
+  margin: 0;
+}
+.modal-summary {
+  max-width: 62ch;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+}
+.modal-close {
+  position: absolute;
+  top: clamp(0.8rem, 2vw, 1.5rem);
+  right: clamp(0.8rem, 2vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid var(--ink);
+  background: var(--white);
+  box-shadow: 4px 5px 0 var(--ink);
+  font-weight: 900;
+  line-height: 1;
+}
+.modal-close:active {
+  transform: scale(0.97);
+}
+/* Screenshots: a strip to swipe, each at its own proportions. */
+.modal-shots {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  margin-block: 0.4rem;
+  padding-bottom: 0.9rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.modal-shots li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.modal-shots img {
+  width: auto;
+  max-width: none;
+  height: clamp(11rem, 46svh, 25rem);
+  border: 3px solid var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-modal[open] {
+    animation: none;
+  }
+}
+
+.card h3 {
+  font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem);
+}
+.card p {
+  max-width: 34ch;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-cover {
+    transform: translate(-4px, -5px);
+    box-shadow: 11px 13px 0 var(--accent);
+  }
+}
+
+/* ----- Contact: the accent ----- */
+
+.contact {
+  background: var(--accent);
+  color: var(--ink);
+  padding-bottom: 2rem;
+}
+.contact .btn:not(.btn-alt) {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: 6px 7px 0 var(--white);
+}
+.contact .btn.inv:not(.btn-alt) {
+  background: var(--white);
+  color: var(--ink);
+}
+.contact h2 {
+  max-width: 12ch;
+  font-size: clamp(2.4rem, 10vw, 8rem);
+}
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem 1.25rem;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+.contact footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: clamp(4rem, 10vw, 7rem);
+  padding-top: 1rem;
+  border-top: 3px solid var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.contact footer a {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+/* ============ Hide-at-rest ============
+   Only under html.js-anim (inline boot script). GSAP takes over when it
+   runs; if it never does, the timed fallback shows everything. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js-anim .rise,
+  html.js-anim .rise-soft,
+  html.js-anim [data-reveal],
+  html.js-anim [data-panel] {
+    opacity: 0;
+  }
+  html.js-anim:not(.gsap-ready) .rise,
+  html.js-anim:not(.gsap-ready) .rise-soft,
+  html.js-anim:not(.gsap-ready) [data-reveal],
+  html.js-anim:not(.gsap-ready) [data-panel] {
+    animation: show 1ms 3s forwards;
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
