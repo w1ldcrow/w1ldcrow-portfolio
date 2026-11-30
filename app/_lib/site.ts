@@ -95,13 +95,13 @@ export const projects: Project[] = [
     name: "Decentral V3",
     summary:
       "Grupo DUX's fixed-yield stablecoin platform, backed by real-world invoices. Immutable, non-custodial contracts on Base, Polygon and Ethereum forward every deposit to multisig Safes; in-house indexers reconcile each movement with the ledger, and the API runs positions, coupons, KYC and the backoffice. I am the top contributor to its API and web app, and worked on the contracts.",
-    shots: "decentral",
+    shots: "decentral-v3",
     kind: "DeFi",
     line: "Stablecoin yield on immutable contracts across three chains, reconciled by in-house indexers.",
     tags: ["Solidity", "Next.js", "Indexers"],
-    image: "decentral",
+    image: "decentral-v3",
     kanji: "鎖",
-    href: "https://usedecentral.com",
+    href: "https://v3.usedecentral.com/",
   },
   {
     name: "Nightmare Survivors",
@@ -131,7 +131,7 @@ export const projects: Project[] = [
     summary:
       "Eleven bilingual blogs written by local Claude Code agents on a schedule. Each post goes through a writer, a fact-checker, a validator and a build before it is committed, the health blogs wait for a human, and every Sunday each blog emails its own digest. One shared core, eleven Next.js apps.",
     shots: "blogs",
-    kind: "AI agents",
+    kind: "11 blogs",
     line: "Eleven bilingual blogs that agents write, fact-check and publish on schedule.",
     tags: ["AI agents", "Next.js", "Monorepo"],
     image: "blogs",
@@ -231,6 +231,18 @@ export const projects: Project[] = [
     kanji: "衣",
   },
   {
+    name: "Clube Delas",
+    summary:
+      "The platform of a women's club in São João Nepomuceno, Brazil. Members reserve and pay for a seat at a meeting and keep their certificates in one place; organizers publish meetings, take attendance and send the certificates. One Next.js app on Postgres.",
+    shots: "clube-delas",
+    kind: "Platform",
+    line: "A women's club online: paid seats, attendance and certificates in one place.",
+    tags: ["Next.js", "Drizzle", "Payments"],
+    image: "clube-delas",
+    kanji: "輪",
+    href: "https://clube-delas.vercel.app",
+  },
+  {
     name: "Easyimplant",
     summary:
       "Clinical software that helps dentists and prosthetists assemble implant orders. A guided flow over a declarative, pure rule engine suggests only compatible components, and the case leaves as a PDF.",
@@ -288,19 +300,19 @@ export const projects: Project[] = [
     href: "https://www.roxyestudio.com.br/",
   },
   {
-    name: "RushApp site",
+    name: "Rush Now",
     summary:
-      "A conversion-focused SaaS landing page with pricing tiers, a plan comparison, module showcases and an FAQ.",
-    shots: "rushapp-site",
-    kind: "Landing page",
-    line: "Pricing, plan comparison and module showcases: RushApp's sales engine.",
-    tags: ["SaaS marketing", "Pricing"],
-    image: "rushapp-site",
-    kanji: "売",
-    href: "https://www.teamrush.com.br/",
+      "A sales page for Team Rush's online training and diet coaching: scroll-driven GSAP scenes, structured data for every offer, and a funnel that switches between WhatsApp and direct checkout per deploy, with every click measured.",
+    shots: "rush-now",
+    kind: "Sales page",
+    line: "Online coaching, sold by scroll: WhatsApp or direct checkout, every click measured.",
+    tags: ["GSAP", "Conversion", "Fitness"],
+    image: "rush-now",
+    kanji: "今",
+    href: "https://now.teamrush.com.br",
   },
   {
-    name: "LaudoParts site",
+    name: "LaudoParts",
     summary:
       "A B2B landing page that sells certified quality reports to auto dismantlers, with tiered pricing and trust-first positioning.",
     shots: "laudoparts-site",

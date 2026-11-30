@@ -309,6 +309,13 @@ sakuga-toast::part(close) {
   transform: scale(calc(1.1 + var(--hp, 0) * 0.3))
     translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 9px + var(--hp, 0) * -4%), 0);
 }
+/* Two frames side by side, the drawing and its painted copy (liquid.ts). The
+   frame shows the first, and the origin is that half's centre. */
+.hero-art video {
+  width: 200%;
+  max-width: none;
+  transform-origin: 25% 50%;
+}
 .hero-art video:not([data-on]) {
   opacity: 0;
 }
@@ -380,10 +387,12 @@ sakuga-toast::part(close) {
   flex-direction: column;
   font-size: clamp(2rem, min(10.4vw, 17svh), 9rem);
   line-height: 0.92;
-  /* Paper-white with a hard ink edge so it holds over the dragon. */
+  /* Paper-white with a hard ink edge so it holds over the print. */
   text-shadow:
     0.035em 0.045em 0 var(--ink),
-    -1px -1px 0 var(--ink);
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink);
 }
 /* A clip-path mask keeps accents and the shadow, which overflow would cut. */
 .mask {
@@ -790,7 +799,7 @@ h2 {
   max-width: 34ch;
 }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .card-cover {
+  .projects:not([data-swipe]) .card:hover .card-cover:not([data-cut]) {
     transform: translate(-4px, -5px);
     box-shadow: 11px 13px 0 var(--accent);
   }

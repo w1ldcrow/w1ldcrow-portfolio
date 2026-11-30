@@ -4,6 +4,18 @@ import { crossing, halves, type Point } from "../_lib/slice";
 
 const SPEED = 0.9; // px per ms: above a browsing hover, below a flick
 const LENGTH = 0.45; // of the cover's height: grazing a corner is not a cut
+const REACH = 0.8; // of the same: enough to cut before the stroke leaves
+
+/** The cover's box at rest. The hover lift moves it, its card stays put. */
+function restBox(cover: HTMLElement) {
+  const card = cover.parentElement!.getBoundingClientRect();
+  return {
+    left: card.left + cover.offsetLeft,
+    top: card.top + cover.offsetTop,
+    width: cover.offsetWidth,
+    height: cover.offsetHeight,
+  };
+}
 
 /**
  * A fast swipe of the mouse across a project cover cuts it in two along the
@@ -14,10 +26,11 @@ export function sliceCovers(root: HTMLElement): () => void {
   const covers = [...root.querySelectorAll<HTMLElement>(".card-cover")];
   const entries = new Map<HTMLElement, { at: Point; time: number }>();
   const pieces = new Set<HTMLElement>();
+  let calm: ReturnType<typeof setTimeout> | undefined;
   let last: { at: Point; time: number } | null = null;
 
   function cut(cover: HTMLElement, p: Point, q: Point) {
-    const box = cover.getBoundingClientRect();
+    const box = restBox(cover);
     const len = Math.hypot(q.x - p.x, q.y - p.y);
     const along = { x: (q.x - p.x) / len, y: (q.y - p.y) / len };
 
@@ -103,14 +116,23 @@ export function sliceCovers(root: HTMLElement): () => void {
     const from = last;
     last = now;
     if (!from) return;
+    const pace =
+      Math.hypot(now.at.x - from.at.x, now.at.y - from.at.y) / Math.max(1, now.time - from.time);
+    const swift = pace > SPEED / 2;
+    // A swipe is not a hover: the covers hold still under it.
+    if (swift) {
+      root.dataset.swipe = "";
+      clearTimeout(calm);
+      calm = setTimeout(() => delete root.dataset.swipe, 180);
+    }
     for (const cover of covers) {
       if (cover.dataset.cut !== undefined) continue;
-      const box = cover.getBoundingClientRect();
+      const box = restBox(cover);
       const local = (p: Point) => ({ x: p.x - box.left, y: p.y - box.top });
       const a = local(from.at);
       const b = local(now.at);
       const hit = crossing(a, b, box.width, box.height);
-      if (!hit) {
+      if (!hit || !swift) {
         entries.delete(cover);
         continue;
       }
@@ -118,14 +140,18 @@ export function sliceCovers(root: HTMLElement): () => void {
         at: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
         time: from.time + (now.time - from.time) * t,
       });
-      if (hit[0] > 0) entries.set(cover, point(hit[0]));
-      const entry = entries.get(cover);
-      if (!entry || hit[1] === 1) continue;
-      entries.delete(cover);
+      // A stroke starts at the edge, or inside where the mouse takes off.
+      const entry = entries.get(cover) ?? point(hit[0]);
+      entries.set(cover, entry);
+      const left = hit[1] < 1;
+      if (left) entries.delete(cover);
       const exit = point(hit[1]);
       const len = Math.hypot(exit.at.x - entry.at.x, exit.at.y - entry.at.y);
       const speed = len / Math.max(1, exit.time - entry.time);
-      if (speed > SPEED && len > box.height * LENGTH) cut(cover, entry.at, exit.at);
+      if (speed > SPEED && len > box.height * (left ? LENGTH : REACH)) {
+        entries.delete(cover);
+        cut(cover, entry.at, exit.at);
+      }
     }
   };
   // A scroll moves the covers under the pointer: that is not a stroke.
@@ -142,6 +168,8 @@ export function sliceCovers(root: HTMLElement): () => void {
     root.removeEventListener("pointerleave", reset);
     root.removeEventListener("scroll", reset, { capture: true });
     window.removeEventListener("scroll", reset);
+    clearTimeout(calm);
+    delete root.dataset.swipe;
     gsap.killTweensOf([...covers, ...pieces]);
     for (const cover of covers) {
       gsap.set(cover, { clearProps: "transform,opacity,transition,visibility" });

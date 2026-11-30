@@ -8,8 +8,9 @@ import ImpactLink from "./ImpactLink";
 
 /**
  * The pinned hero: a framed dragon over a live ink ground of sun, clouds,
- * speed lines and petals. Both dragons are public domain prints: Kuniyoshi's
- * on the surface, Gekko's under it, for the liquid cursor. The ground is three.js: WebGPU shades it with the vgpu WGSL module (./hero/ink.wgsl),
+ * speed lines and petals. The print is a public domain drawing of the Chinese
+ * school; its video holds the drawing and a painted copy side by side, and
+ * the liquid cursor uncovers the copy. The ground is three.js: WebGPU shades it with the vgpu WGSL module (./hero/ink.wgsl),
  * browsers without WebGPU get the WebGL2 backend and the TSL port. With
  * Save-Data on, on a software renderer, or if it fails, the CSS ground
  * shows on its own.
@@ -168,10 +169,10 @@ export default function Hero() {
         <canvas ref={canvasRef} className="hero-canvas" aria-hidden />
         <div className="hero-art">
           <Image
-            src="/hero/dragon.webp"
-            alt="Woodblock print by Utagawa Kuniyoshi: a dragon diving into the waves"
-            width={1100}
-            height={1600}
+            src="/hero/dragon-ink.webp"
+            alt="Ink drawing of a coiled dragon among ribbons of cloud, Chinese school, 19th century"
+            width={880}
+            height={1280}
             sizes="(min-width: 768px) 40vw, 70vw"
             priority
           />
@@ -185,10 +186,10 @@ export default function Hero() {
             aria-hidden
             onPlaying={(e) => (e.currentTarget.dataset.on = "")}
           >
-            <source src="/hero/dragon.webm" type="video/webm" />
-            <source src="/hero/dragon.mp4" type="video/mp4" />
+            <source src="/hero/dragons.webm" type="video/webm" />
+            <source src="/hero/dragons.mp4" type="video/mp4" />
           </video>
-          {/* Where the liquid cursor uncovers the second dragon (liquid.ts). */}
+          {/* Where the liquid cursor uncovers the painted dragon (liquid.ts). */}
           <canvas className="hero-reveal" aria-hidden />
         </div>
         <p className="hero-jp" aria-hidden>

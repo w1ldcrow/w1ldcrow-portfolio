@@ -45,7 +45,7 @@ export default function Projects() {
       </header>
       <Carousel label="Projects">
         {projects.map((project) => (
-          <li key={project.name} className="card">
+          <li key={project.image ?? project.name} className="card">
             <div className="card-cover">
               {project.image ? (
                 <Image

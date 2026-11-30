@@ -2,8 +2,8 @@
 // project, splat) whose dye is cut at a threshold, so it reads as flat ink
 // with a screentone rim. The canvas blends with `difference`: text under the
 // liquid inverts and stays readable, and the katana cursor stays native.
-// Over the hero print it does not invert: it uncovers the second dragon,
-// painted on .hero-reveal so it sits under the headline.
+// Over the hero print it does not invert: it uncovers the painted dragon,
+// drawn on .hero-reveal so it sits under the headline.
 
 const SIM = 128; // velocity rows
 const DYE = 512; // ink rows
@@ -63,7 +63,7 @@ const FRAG = {
   uniform vec2 view;
   uniform mat4 inverse_;
   void main() {
-    // Not over the print: that part belongs to the second dragon.
+    // Not over the print: that part belongs to the painted dragon.
     vec4 q = inverse_ * vec4(uv.x * view.x, (1.0 - uv.y) * view.y, 0.0, 1.0);
     float outside = step(0.5 * q.w, max(abs(q.x), abs(q.y)));
     float d = texture(a, uv).x, w = max(fwidth(d), 1e-4);
@@ -78,6 +78,7 @@ const FRAG = {
   reveal: `uniform vec3 tint;
   uniform mat4 forward;
   uniform vec2 view;
+  uniform vec3 zoom; // the picture inside the print: shift, then scale
   void main() {
     vec4 q = forward * vec4(uv.x - 0.5, 0.5 - uv.y, 0.0, 1.0);
     float d = texture(a, vec2(q.x / view.x, q.w - q.y / view.y) / q.w).x;
@@ -85,7 +86,9 @@ const FRAG = {
     float k = smoothstep(0.2 - w, 0.2 + w, d);
     // A hard jade line where one dragon tears into the other.
     float rim = 1.0 - smoothstep(0.225 - w, 0.225 + w, d);
-    vec3 c = mix(texture(b, vec2(uv.x, 1.0 - uv.y)).rgb, tint, rim);
+    // The painted copy is the right half of the video's frame.
+    vec2 p = (vec2(uv.x, 1.0 - uv.y) - 0.5 - zoom.xy) / zoom.z + 0.5;
+    vec3 c = mix(texture(b, vec2(0.5 + 0.5 * clamp(p.x, 0.002, 1.0), p.y)).rgb, tint, rim);
     o = vec4(c, 1.0) * k;
   }`,
 };
@@ -205,7 +208,7 @@ function start(onLost: () => void): (() => void) | null {
 
   let disposed = false;
 
-  /* ----- the second dragon ----- */
+  /* ----- the painted dragon ----- */
   const print = document.querySelector<HTMLElement>(".hero-art");
   const pin = print?.offsetParent;
   const paint = print?.querySelector<HTMLCanvasElement>(".hero-reveal")?.getContext("2d");
@@ -215,17 +218,13 @@ function start(onLost: () => void): (() => void) | null {
     gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
   for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-  const video = document.createElement("video");
-  Object.assign(video, { muted: true, loop: true, playsInline: true });
-  for (const type of ["webm", "mp4"]) {
-    const source = document.createElement("source");
-    Object.assign(source, { src: `/hero/dragon-2.${type}`, type: `video/${type}` });
-    video.append(source);
-  }
+  // The same element the print shows: both dragons are on the same frame.
+  const video = print?.querySelector("video");
+  let shown = -1;
   // Unit square centred on the print → CSS pixels on screen (a homography in
   // a 4×4, as the print leans in perspective). Null when it is off screen.
   function placePrint() {
-    if (video.readyState < 2 || !print || !pin || !paint) return null;
+    if (!video || video.readyState < 2 || !print || !pin || !paint) return null;
     const box = pin.getBoundingClientRect();
     if (box.bottom <= 0) return null;
     const w = print.clientWidth;
@@ -238,7 +237,10 @@ function start(onLost: () => void): (() => void) | null {
       .translate(box.left + print.offsetLeft + print.offsetWidth / 2, box.top + print.offsetTop + print.offsetHeight / 2)
       .multiply(flat)
       .scale(w, h);
+    const picture = new DOMMatrix(getComputedStyle(video).transform);
     const out = {
+      video,
+      zoom: [picture.e / w, picture.f / h, picture.a],
       width: Math.min(canvas.width, Math.round(w * dpr)),
       height: Math.min(canvas.height, Math.round(h * dpr)),
     };
@@ -268,7 +270,6 @@ function start(onLost: () => void): (() => void) | null {
     if (now - moved > IDLE_MS) {
       raf = 0;
       canvas.hidden = true;
-      video.pause();
       wipe();
       return;
     }
@@ -326,11 +327,14 @@ function start(onLost: () => void): (() => void) | null {
     const view = [window.innerWidth, window.innerHeight];
     const place = placePrint();
     if (place) {
-      const { width, height, paint } = place;
+      const { width, height, paint, video, zoom } = place;
       const size = { ...d, fbo: null, w: width, h: height };
-      gl.bindTexture(gl.TEXTURE_2D, art.tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-      pass("reveal", size, d, art, { forward: place.forward, view, tint: color("--accent") });
+      if (video.currentTime !== shown) {
+        shown = video.currentTime;
+        gl.bindTexture(gl.TEXTURE_2D, art.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      }
+      pass("reveal", size, d, art, { forward: place.forward, view, zoom, tint: color("--accent") });
       const out = paint.canvas;
       if (out.width !== width || out.height !== height) Object.assign(out, { width, height });
       paint.globalCompositeOperation = "copy";
@@ -357,7 +361,6 @@ function start(onLost: () => void): (() => void) | null {
     from = null;
     last = 0;
     canvas.hidden = false;
-    video.play().catch(() => {});
     raf = requestAnimationFrame(frame);
   };
   // Re-entering elsewhere must not draw a stroke across the page.
@@ -370,7 +373,6 @@ function start(onLost: () => void): (() => void) | null {
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(raf);
-    video.pause();
     wipe();
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("resize", resize);
