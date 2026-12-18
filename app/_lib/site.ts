@@ -42,11 +42,11 @@ export const works: Work[] = [
   {
     company: "Arcvs",
     role: "Co-Founder",
-    years: "2025 — now",
+    years: "2022 — now",
     kanji: "弧",
     stat: "10+",
     statLabel: "high-end projects in production",
-    text: "A senior software studio for companies whose operation is physical and regulated. Apps, SaaS and landing pages in production, among them LaudoParts and Rush. LaudoParts certifies used auto parts with quality reports; Rush runs training, nutrition and assessments for personal trainers. Both are multi-tenant B2B SaaS on Next.js, Node.js, Prisma and PostgreSQL, deployed on Cloud Run.",
+    text: "A software studio I started with a friend: trusted engineers who study together, pass each other work and referrals, and team up for large builds. We serve companies whose operation is physical and regulated. Apps, SaaS and landing pages in production, among them LaudoParts and Rush. LaudoParts certifies used auto parts with quality reports; Rush runs training, nutrition and assessments for personal trainers. Both are multi-tenant B2B SaaS on Next.js, Node.js, Prisma and PostgreSQL, deployed on Cloud Run.",
     stack: ["Next.js", "Prisma", "PostgreSQL", "Cloud Run"],
   },
   {
