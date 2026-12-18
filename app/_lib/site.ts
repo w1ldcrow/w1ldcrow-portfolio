@@ -102,6 +102,18 @@ export const projects: Project[] = [
     href: "https://v3.usedecentral.com/",
   },
   {
+    name: "Dreamreave",
+    summary:
+      "A pixel art browser survival game where items drop, get forged and sell in a player market. The server replays every run's inputs through a deterministic sim before it grants a single drop, and every trade, forge and payment runs in a locked, idempotent transaction. Sign in with a wallet, buy Crystal by Pix or USDC, and auction rare drops for USDC on Base.",
+    shots: "dreamreave",
+    kind: "Web3 game",
+    line: "A browser survival game whose drops are forged, traded and auctioned for USDC.",
+    tags: ["Next.js", "Base", "USDC"],
+    image: "dreamreave",
+    kanji: "奪",
+    href: "https://dreamreave.com",
+  },
+  {
     name: "Nightmare Survivors",
     summary:
       "A pixel art top-down survival game from the world of Last Lullaby. Pick a class, outlast the horde and wake up before the Nightmare gets you. It runs entirely in the browser, with a static build for Steam.",
